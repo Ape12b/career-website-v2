@@ -1,4 +1,4 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 
 app = Flask(__name__)
 
@@ -9,7 +9,7 @@ JOBS = [{
     'salary': 'Rs. 10,00,000'
 }, {
     'id': 2,
-    'title': 'Data Scientist ',
+    'title': 'Data Scientist',
     'location': 'Delhi, India',
     'salary': 'Rs. 15,00,000'
 }, {
@@ -31,7 +31,16 @@ def hello_jovian():
 
 @app.route("/api/jobs")
 def list_jobs():
-  return jsonify(JOBS)
+  location = request.args.get("location", "").strip().casefold()
+  return jsonify([job for job in JOBS if not location or location in job["location"].casefold()])
+
+
+@app.route("/api/jobs/<int:job_id>")
+def get_job(job_id):
+  job = next((job for job in JOBS if job["id"] == job_id), None)
+  if job is None:
+    return jsonify({"error": "Sample job not found"}), 404
+  return jsonify(job)
 
 
 if __name__ == '__main__':
